@@ -60,11 +60,6 @@ public class EndToEndTest {
   @MethodSource("testCases")
   void supportsIssuanceAndPresentationOfPid(IssuanceAgent issuer, ResponseMode responseMode)
       throws Exception {
-    runPidIssuanceAndPresentationFlow(issuer, responseMode);
-  }
-
-  private void runPidIssuanceAndPresentationFlow(IssuanceAgent issuer, ResponseMode responseMode)
-      throws Exception {
     // 1. Initialize transaction
     String nonce = UUID.randomUUID().toString();
     String dcqlId = UUID.randomUUID().toString();
