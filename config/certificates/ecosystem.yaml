@@ -158,6 +158,11 @@ trustSource:
           informationUrl: http://localhost
           streetAddress: Local
           caCertificateFile: ./config/certificates/utvecklarportalen/ca/verifier-access-certificate/ca.pem
+        - entityName: PTS WRPAC Provider
+          serviceName: PTS WRPAC Issuance
+          informationUrl: http://localhost
+          streetAddress: Local
+          caCertificateFile: ./config/certificates/pts/access-certificate-issuer-ca.pem
       verifierRegistration:
         - entityName: Local WRPRC Provider
           serviceName: Local WRPRC Issuance
