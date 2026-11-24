@@ -173,3 +173,8 @@ trustSource:
           informationUrl: http://localhost
           streetAddress: Local
           caCertificateFile: ./config/certificates/utvecklarportalen/ca/verifier-registration-certificate/ca.pem
+        - entityName: PTS WRPRC Provider
+          serviceName: PTS WRPRC Issuance
+          informationUrl: http://localhost
+          streetAddress: Local
+          caCertificateFile: ./config/certificates/pts/wallet-relying-party-registration-certificate-issuer.pem
