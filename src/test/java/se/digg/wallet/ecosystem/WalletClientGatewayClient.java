@@ -23,9 +23,11 @@ public class WalletClientGatewayClient {
   private static final String API_KEY = Property.WALLET_CLIENT_GATEWAY_API_KEY.getValue();
 
   public Response tryGetHealth() {
+    // Actuator is served only on the management port, not through the ingress.
     return given()
         .when()
-        .get(base.resolve("actuator/health"));
+        .get(ServiceIdentifier.WALLET_CLIENT_GATEWAY_MANAGEMENT.getResourceRoot()
+            .resolve("actuator/health"));
   }
 
   public Response tryGetClientConfig(String deviceOs, String appVersion) {
