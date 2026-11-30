@@ -373,7 +373,7 @@ services:
       - wallet-ecosystem-network
 
   wallet-client-gateway:
-    image: ghcr.io/diggsweden/wallet-client-gateway:0.6.20-dev-feat-actuator-management-port-fec0c43@sha256:13606b3ac291de00221e865af9b64c0a8bb95dc3e62e20a2db09d672e93f17e1
+    image: ghcr.io/diggsweden/wallet-client-gateway:0.6.21@sha256:35ec3ecdd808262f364b76b58abb953a162240fce6762247193ea3013be481a9
     container_name: wallet-client-gateway
     hostname: wallet-client-gateway
     volumes:
