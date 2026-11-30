@@ -36,7 +36,10 @@ services:
     container_name: pts-verifier-backend
     hostname: pts-verifier-backend
     env_file:
-      - config/certificates/pts/verifier-registration-certificate.env
+      - path: config/certificates/pts/verifier-registration-certificate.env
+        required: true
+      - path: target/pts/registration-certificate.env
+        required: false
     volumes:
       - ./config/certificates/pts/verifier-access-certificate.p12:/opt/common/verifier-access-certificate.p12:ro
     environment:
