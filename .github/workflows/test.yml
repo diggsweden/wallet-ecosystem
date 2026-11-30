@@ -33,6 +33,9 @@ jobs:
       - name: Copy env file
         run: cp .env.example .env
 
+      - name: Pull PTS registration certificate
+        run: src/main/bash/pull-pts-registration-certificate-env.sh
+
       - name: Generate TLS certificates for Traefik
         run: |
           mkdir -p config/traefik/certs
