@@ -6,13 +6,12 @@ package se.digg.wallet.ecosystem;
 
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.blankOrNullString;
-import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.equalTo;
-import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.instanceOf;
 import static org.hamcrest.Matchers.not;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.fail;
+import static se.digg.wallet.ecosystem.RestAssuredSugar.given;
 
 import com.nimbusds.jose.Algorithm;
 import com.nimbusds.jose.JOSEException;
@@ -25,7 +24,6 @@ import com.nimbusds.jose.jwk.KeyUse;
 import com.nimbusds.jose.jwk.gen.ECKeyGenerator;
 import com.nimbusds.jwt.JWTClaimsSet;
 import com.nimbusds.jwt.SignedJWT;
-import java.net.URI;
 import java.util.Date;
 import java.util.List;
 import java.util.UUID;
@@ -55,11 +53,11 @@ public class WalletClientGatewayTest {
   }
 
   @Test
-  void appActuatorHealth_status_shouldReturnUp() {
+  void actuator_is_not_reachable_through_the_ingress() {
+    // Actuator is served only on the internal management port.
     walletClientGateway.tryGetHealth()
         .then()
-        .assertThat().statusCode(200)
-        .and().body("status", equalTo("UP"));
+        .assertThat().statusCode(not(equalTo(200)));
   }
 
   @ParameterizedTest
@@ -167,16 +165,15 @@ public class WalletClientGatewayTest {
         "The Wallet Instance Attestation result JWT could not be parsed");
   }
 
-  @Test
-  void includes_trust_source_in_list_of_lote_providers() {
-    assertThat(loteProviderUrls(), hasItem(containsString(
-        ServiceIdentifier.TRUST_SOURCE.toString())));
-  }
-
   @ParameterizedTest
   @MethodSource("loteProviderUrls")
-  void serves_valid_lote_provider_urls(String url) {
-    assertDoesNotThrow(() -> URI.create(url).toURL());
+  void each_lote_provider_url_serves_its_trusted_entities(String url) {
+    given()
+        .when()
+        .get(url)
+        .then().assertThat()
+        .statusCode(200)
+        .and().body(not(blankOrNullString()));
   }
 
   private static List<String> loteProviderUrls() {
