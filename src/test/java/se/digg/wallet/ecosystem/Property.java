@@ -27,6 +27,7 @@ public enum Property {
   UTVECKLARPORTALEN_REGISTRATION_CERTIFICATE_URI(
       "utvecklarportalen/verifier/registration_certificate.jwt"),
   WALLET_CLIENT_GATEWAY_BASE_URI("https://localhost/wallet-client-gateway"),
+  WALLET_CLIENT_GATEWAY_MANAGEMENT_BASE_URI("https://localhost/wallet-client-gateway-management"),
   WALLET_ACCOUNT_DB_BASE_URI("jdbc:postgresql://localhost:5432/wallet-account"),
   PID_ISSUER_DB_BASE_URI("jdbc:postgresql://localhost:5433/pid-issuer"),
   WALLET_ACCOUNT_DB_TESTING_ENABLED("true"),
