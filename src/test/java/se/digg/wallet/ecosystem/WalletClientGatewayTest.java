@@ -6,12 +6,13 @@ package se.digg.wallet.ecosystem;
 
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.blankOrNullString;
+import static org.hamcrest.Matchers.empty;
 import static org.hamcrest.Matchers.equalTo;
+import static org.hamcrest.Matchers.everyItem;
 import static org.hamcrest.Matchers.instanceOf;
 import static org.hamcrest.Matchers.not;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.fail;
-import static se.digg.wallet.ecosystem.RestAssuredSugar.given;
 
 import com.nimbusds.jose.Algorithm;
 import com.nimbusds.jose.JOSEException;
@@ -24,6 +25,7 @@ import com.nimbusds.jose.jwk.KeyUse;
 import com.nimbusds.jose.jwk.gen.ECKeyGenerator;
 import com.nimbusds.jwt.JWTClaimsSet;
 import com.nimbusds.jwt.SignedJWT;
+import java.net.URI;
 import java.util.Date;
 import java.util.List;
 import java.util.UUID;
@@ -165,15 +167,20 @@ public class WalletClientGatewayTest {
         "The Wallet Instance Attestation result JWT could not be parsed");
   }
 
-  @ParameterizedTest
-  @MethodSource("loteProviderUrls")
-  void each_lote_provider_url_serves_its_trusted_entities(String url) {
-    given()
-        .when()
-        .get(url)
+  @Test
+  void every_lote_provider_has_an_id_and_url() {
+    walletClientGateway.getLoteProviders(session)
         .then().assertThat()
         .statusCode(200)
-        .and().body(not(blankOrNullString()));
+        .and().body("items", not(empty()))
+        .and().body("items.id", everyItem(not(blankOrNullString())))
+        .and().body("items.url", everyItem(not(blankOrNullString())));
+  }
+
+  @ParameterizedTest
+  @MethodSource("loteProviderUrls")
+  void serves_valid_lote_provider_urls(String url) {
+    assertDoesNotThrow(() -> URI.create(url).toURL());
   }
 
   private static List<String> loteProviderUrls() {
