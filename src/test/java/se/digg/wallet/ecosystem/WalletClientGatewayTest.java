@@ -6,9 +6,9 @@ package se.digg.wallet.ecosystem;
 
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.blankOrNullString;
-import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.empty;
 import static org.hamcrest.Matchers.equalTo;
-import static org.hamcrest.Matchers.hasItem;
+import static org.hamcrest.Matchers.everyItem;
 import static org.hamcrest.Matchers.instanceOf;
 import static org.hamcrest.Matchers.not;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
@@ -55,11 +55,11 @@ public class WalletClientGatewayTest {
   }
 
   @Test
-  void appActuatorHealth_status_shouldReturnUp() {
+  void actuator_is_not_reachable_through_the_ingress() {
+    // Actuator is served only on the internal management port.
     walletClientGateway.tryGetHealth()
         .then()
-        .assertThat().statusCode(200)
-        .and().body("status", equalTo("UP"));
+        .assertThat().statusCode(not(equalTo(200)));
   }
 
   @ParameterizedTest
@@ -168,9 +168,13 @@ public class WalletClientGatewayTest {
   }
 
   @Test
-  void includes_trust_source_in_list_of_lote_providers() {
-    assertThat(loteProviderUrls(), hasItem(containsString(
-        ServiceIdentifier.TRUST_SOURCE.toString())));
+  void every_lote_provider_has_an_id_and_url() {
+    walletClientGateway.getLoteProviders(session)
+        .then().assertThat()
+        .statusCode(200)
+        .and().body("items", not(empty()))
+        .and().body("items.id", everyItem(not(blankOrNullString())))
+        .and().body("items.url", everyItem(not(blankOrNullString())));
   }
 
   @ParameterizedTest

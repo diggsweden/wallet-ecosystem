@@ -420,14 +420,6 @@ services:
       - "traefik.http.routers.wallet-client-gateway.tls=true"
       - "traefik.http.routers.wallet-client-gateway.service=wallet-client-gateway"
       - "traefik.http.services.wallet-client-gateway.loadbalancer.server.port=8080"
-      # Management route: actuator is served only on the management port (8081)
-      - "traefik.http.routers.wallet-client-gateway-management.rule=PathPrefix(`/wallet-client-gateway-management`)"
-      - "traefik.http.routers.wallet-client-gateway-management.entrypoints=websecure"
-      - "traefik.http.routers.wallet-client-gateway-management.tls=true"
-      - "traefik.http.routers.wallet-client-gateway-management.service=wallet-client-gateway-management"
-      - "traefik.http.routers.wallet-client-gateway-management.middlewares=wallet-client-gateway-management-strip"
-      - "traefik.http.middlewares.wallet-client-gateway-management-strip.stripprefix.prefixes=/wallet-client-gateway-management"
-      - "traefik.http.services.wallet-client-gateway-management.loadbalancer.server.port=8081"
     networks:
       - wallet-ecosystem-network
 
