@@ -33,14 +33,11 @@ public class IssuanceAgent {
   }
 
   static IssuanceAgent untrusted() {
-    var untrustedAttestationIssuer =
-        new WalletAttestationIssuerClient(
-            ServiceIdentifier.UNTRUSTED_WALLET_ATTESTATION_ISSUER.getResourceRoot());
     return builder()
-        .wallet(new InternalWalletClient(untrustedAttestationIssuer))
+        .wallet(new InternalWalletClient(new WalletAttestationIssuerClient(
+            ServiceIdentifier.UNTRUSTED_WALLET_ATTESTATION_ISSUER.getResourceRoot())))
         .keycloak(new KeycloakClient(ServiceIdentifier.UNTRUSTED_KEYCLOAK.getResourceRoot()))
         .pidIssuer(new PidIssuerClient(ServiceIdentifier.UNTRUSTED_PID_ISSUER.getResourceRoot()))
-        .attestationIssuer(untrustedAttestationIssuer)
         .audience(ServiceIdentifier.UNTRUSTED_PID_ISSUER.toString())
         .build();
   }
@@ -48,7 +45,6 @@ public class IssuanceAgent {
   private final WalletClient wallet;
   private final KeycloakClient keycloak;
   private final PidIssuerClient pidIssuer;
-  private final WalletAttestationIssuerClient attestationIssuer;
   private final String audience;
   private final String clientId;
   private final AccessTokenStrategy accessTokenStrategy;
@@ -57,15 +53,13 @@ public class IssuanceAgent {
     this.wallet = builder.wallet;
     this.keycloak = builder.keycloak;
     this.pidIssuer = builder.pidIssuer;
-    this.attestationIssuer = builder.attestationIssuer;
     this.audience = builder.audience;
     this.clientId = builder.clientId;
     this.accessTokenStrategy = builder.accessTokenStrategy;
   }
 
   public static class Builder {
-    private WalletAttestationIssuerClient attestationIssuer = new WalletAttestationIssuerClient();
-    private WalletClient wallet = new InternalWalletClient(attestationIssuer);
+    private WalletClient wallet = new InternalWalletClient();
     private KeycloakClient keycloak = new KeycloakClient();
     private PidIssuerClient pidIssuer = new PidIssuerClient();
     private String audience = ServiceIdentifier.PID_ISSUER.toString();
@@ -85,11 +79,6 @@ public class IssuanceAgent {
 
     public Builder pidIssuer(PidIssuerClient pidIssuer) {
       this.pidIssuer = pidIssuer;
-      return this;
-    }
-
-    public Builder attestationIssuer(WalletAttestationIssuerClient attestationIssuer) {
-      this.attestationIssuer = attestationIssuer;
       return this;
     }
 
@@ -133,7 +122,7 @@ public class IssuanceAgent {
             .generate();
 
     String accessToken = accessTokenStrategy.applyTo(
-        attestationIssuer, keycloak, bindingKey, Map.of(
+        wallet, keycloak, bindingKey, Map.of(
             "client_id", clientId,
             "grant_type", "password",
             "username", username,

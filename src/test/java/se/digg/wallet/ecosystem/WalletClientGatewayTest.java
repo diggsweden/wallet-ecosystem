@@ -15,18 +15,12 @@ import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.fail;
 
 import com.nimbusds.jose.Algorithm;
-import com.nimbusds.jose.JOSEException;
-import com.nimbusds.jose.JWSAlgorithm;
-import com.nimbusds.jose.JWSHeader;
-import com.nimbusds.jose.crypto.ECDSASigner;
 import com.nimbusds.jose.jwk.Curve;
 import com.nimbusds.jose.jwk.ECKey;
 import com.nimbusds.jose.jwk.KeyUse;
 import com.nimbusds.jose.jwk.gen.ECKeyGenerator;
-import com.nimbusds.jwt.JWTClaimsSet;
 import com.nimbusds.jwt.SignedJWT;
 import java.net.URI;
-import java.util.Date;
 import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeAll;
@@ -47,11 +41,7 @@ public class WalletClientGatewayTest {
 
   @BeforeAll
   static void beforeAll() throws Exception {
-    var ecKey = generateKey();
-    var accountId = createAccount(ecKey);
-    var nonce = walletClientGateway.initChallenge(accountId, ecKey.getKeyID());
-    var signedJwt = createSignedJwt(ecKey, nonce);
-    session = walletClientGateway.respondToChallenge(signedJwt);
+    session = walletClientGateway.createSession();
   }
 
   @Test
@@ -146,11 +136,7 @@ public class WalletClientGatewayTest {
   @NullAndEmptySource
   void serves_key_attestation(String nonce) {
     var ecKey = generateKey();
-    var jwt = walletClientGateway.tryCreateKeyAttestation(session, ecKey, nonce)
-        .then().assertThat()
-        .statusCode(201)
-        .and().body("jwt", not(blankOrNullString()))
-        .extract().body().jsonPath().getString("jwt");
+    var jwt = walletClientGateway.createKeyAttestation(session, ecKey, nonce);
     assertDoesNotThrow(() -> SignedJWT.parse(jwt),
         "The Key Attestation result JWT could not be parsed");
   }
@@ -158,11 +144,7 @@ public class WalletClientGatewayTest {
   @Test
   void serves_wallet_instance_attestation() {
     var ecKey = generateKey();
-    var jwt = walletClientGateway.createWalletInstanceAttestation(session, ecKey)
-        .then().assertThat()
-        .statusCode(201)
-        .and().body("jwt", not(blankOrNullString()))
-        .extract().body().jsonPath().getString("jwt");
+    var jwt = walletClientGateway.createWalletInstanceAttestation(session, ecKey);
     assertDoesNotThrow(() -> SignedJWT.parse(jwt),
         "The Wallet Instance Attestation result JWT could not be parsed");
   }
@@ -209,30 +191,10 @@ public class WalletClientGatewayTest {
     }
   }
 
-  private static String createAccount(ECKey ecKey) {
-    var accountRequestBody = stubAccountV0Request(ecKey);
-    return walletClientGateway.createAccount(accountRequestBody);
-  }
-
   private static String stubAccountV0Request(ECKey ecKey) {
     return """
         {
           "deviceKey": %s
         }""".formatted(ecKey.toPublicJWK().toJSONString());
   }
-
-  private static String createSignedJwt(ECKey ecJwk, String nonce)
-      throws JOSEException {
-    var claims = new JWTClaimsSet.Builder()
-        .claim("nonce", nonce)
-        .expirationTime(new Date(new Date().getTime() + 60 * 1000))
-        .build();
-    var header = new JWSHeader.Builder(JWSAlgorithm.ES256).keyID(ecJwk.getKeyID()).build();
-    var signedJwt = new SignedJWT(header, claims);
-
-    signedJwt.sign(new ECDSASigner(ecJwk));
-
-    return signedJwt.serialize();
-  }
-
 }

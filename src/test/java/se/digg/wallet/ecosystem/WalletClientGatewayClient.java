@@ -8,10 +8,21 @@ import static org.hamcrest.Matchers.blankOrNullString;
 import static org.hamcrest.Matchers.not;
 import static se.digg.wallet.ecosystem.RestAssuredSugar.given;
 
+import com.nimbusds.jose.Algorithm;
+import com.nimbusds.jose.JOSEException;
+import com.nimbusds.jose.JWSAlgorithm;
+import com.nimbusds.jose.JWSHeader;
+import com.nimbusds.jose.crypto.ECDSASigner;
+import com.nimbusds.jose.jwk.Curve;
 import com.nimbusds.jose.jwk.ECKey;
+import com.nimbusds.jose.jwk.KeyUse;
+import com.nimbusds.jose.jwk.gen.ECKeyGenerator;
+import com.nimbusds.jwt.JWTClaimsSet;
+import com.nimbusds.jwt.SignedJWT;
 import io.restassured.http.ContentType;
 import io.restassured.response.Response;
 import java.net.URI;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -57,6 +68,22 @@ public class WalletClientGatewayClient {
         .get(base.resolve("util/v0/maintenance-windows"));
   }
 
+  public String createSession() throws JOSEException {
+    ECKey deviceKey =
+        new ECKeyGenerator(Curve.P_256)
+            .keyID("device-key-" + java.util.UUID.randomUUID())
+            .algorithm(Algorithm.NONE)
+            .keyUse(KeyUse.SIGNATURE)
+            .generate();
+
+    var accountId =
+        createAccount(
+            "{\"deviceKey\": %s}".formatted(deviceKey.toPublicJWK().toJSONString()));
+    var sessionNonce = initChallenge(accountId, deviceKey.getKeyID());
+    var signedJwt = createSignedJwt(deviceKey, sessionNonce);
+    return respondToChallenge(signedJwt);
+  }
+
   public String createAccount(String postBody) {
     return given()
         .when()
@@ -80,6 +107,20 @@ public class WalletClientGatewayClient {
         .extract().body().jsonPath().getString("nonce");
   }
 
+  private static String createSignedJwt(ECKey ecJwk, String nonce) throws JOSEException {
+    var claims =
+        new JWTClaimsSet.Builder()
+            .claim("nonce", nonce)
+            .expirationTime(new Date(new Date().getTime() + 60 * 1000))
+            .build();
+    var header = new JWSHeader.Builder(JWSAlgorithm.ES256).keyID(ecJwk.getKeyID()).build();
+    var signedJwt = new SignedJWT(header, claims);
+
+    signedJwt.sign(new ECDSASigner(ecJwk));
+
+    return signedJwt.serialize();
+  }
+
   public String respondToChallenge(String signedJwt) {
     return given()
         .when().contentType(ContentType.JSON).body("""
@@ -95,7 +136,7 @@ public class WalletClientGatewayClient {
         .extract().body().jsonPath().get("sessionId");
   }
 
-  public Response createWalletInstanceAttestation(String sessionId, ECKey bindingKey) {
+  public String createWalletInstanceAttestation(String sessionId, ECKey bindingKey) {
     Map<String, Object> body = new HashMap<>();
     body.put("key", bindingKey.toPublicJWK().toJSONObject());
     return given()
@@ -104,7 +145,11 @@ public class WalletClientGatewayClient {
         .body(body)
         .header("Session", sessionId)
         .header("X-API-KEY", API_KEY)
-        .post(base.resolve("attestation/v0/wallet-instance-attestations"));
+        .post(base.resolve("attestation/v0/wallet-instance-attestations"))
+        .then().assertThat()
+        .statusCode(201)
+        .and().body("jwt", not(blankOrNullString()))
+        .extract().body().jsonPath().getString("jwt");
   }
 
   public Response getLoteProviders(String sessionId) {
@@ -116,7 +161,7 @@ public class WalletClientGatewayClient {
         .get(base.resolve("trust/v0/lote-providers"));
   }
 
-  public Response tryCreateKeyAttestation(String sessionId, ECKey bindingKey, String nonce) {
+  public String createKeyAttestation(String sessionId, ECKey bindingKey, String nonce) {
     Map<String, Object> body = new HashMap<>();
     body.put("keys", List.of(bindingKey.toPublicJWK().toJSONObject()));
     if (nonce != null) {
@@ -128,7 +173,10 @@ public class WalletClientGatewayClient {
         .header("Session", sessionId)
         .header("X-API-KEY", API_KEY)
         .when()
-        .post(base.resolve("attestation/v0/key-attestations"));
+        .post(base.resolve("attestation/v0/key-attestations"))
+        .then().assertThat().statusCode(201)
+        .and().body("jwt", not(blankOrNullString()))
+        .extract().body().jsonPath().getString("jwt");
   }
 
   public Response saveDeviceState(String sessionId, String body) {
