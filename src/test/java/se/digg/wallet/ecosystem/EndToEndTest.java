@@ -36,7 +36,7 @@ public class EndToEndTest {
     return Stream.of(
         Arguments.argumentSet(
             "Public route - direct_post",
-            IssuanceAgent.builder().wallet(new PublicWalletClient()).build(),
+            IssuanceAgent.builder().wallet(PublicWalletClient.withDefaultConfiguration()).build(),
             ResponseMode.DIRECT_POST),
         Arguments.argumentSet(
             "Internal route - direct_post",
@@ -44,7 +44,7 @@ public class EndToEndTest {
             ResponseMode.DIRECT_POST),
         Arguments.argumentSet(
             "Public route - direct_post.jwt",
-            IssuanceAgent.builder().wallet(new PublicWalletClient()).build(),
+            IssuanceAgent.builder().wallet(PublicWalletClient.withDefaultConfiguration()).build(),
             ResponseMode.DIRECT_POST_JWT),
         Arguments.argumentSet(
             "Legacy client - wallet-dev - direct_post",
