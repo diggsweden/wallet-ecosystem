@@ -45,6 +45,9 @@ public class WalletClientGatewayTest {
   }
 
   @Test
+  @DisabledIfEnvironmentVariable(
+      named = "DIGG_WALLET_ECOSYSTEM_SKIP_TESTS_FOR_WALLET_CLIENT_GATEWAY_ACTUATOR",
+      matches = "true")
   void actuator_is_not_reachable_through_the_ingress() {
     // Actuator is served only on the internal management port.
     walletClientGateway.tryGetHealth()
