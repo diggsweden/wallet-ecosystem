@@ -33,14 +33,6 @@ public class PublicWalletClient implements WalletClient {
 
   @Override
   public String createKeyAttestation(ECKey bindingKey, String nonce) {
-    return gateway
-        .tryCreateKeyAttestation(sessionId, bindingKey, nonce)
-        .then()
-        .assertThat()
-        .statusCode(201)
-        .extract()
-        .body()
-        .jsonPath()
-        .getString("jwt");
+    return gateway.createKeyAttestation(sessionId, bindingKey, nonce);
   }
 }

@@ -161,7 +161,7 @@ public class WalletClientGatewayClient {
         .get(base.resolve("trust/v0/lote-providers"));
   }
 
-  public Response tryCreateKeyAttestation(String sessionId, ECKey bindingKey, String nonce) {
+  public String createKeyAttestation(String sessionId, ECKey bindingKey, String nonce) {
     Map<String, Object> body = new HashMap<>();
     body.put("keys", List.of(bindingKey.toPublicJWK().toJSONObject()));
     if (nonce != null) {
@@ -173,7 +173,10 @@ public class WalletClientGatewayClient {
         .header("Session", sessionId)
         .header("X-API-KEY", API_KEY)
         .when()
-        .post(base.resolve("attestation/v0/key-attestations"));
+        .post(base.resolve("attestation/v0/key-attestations"))
+        .then().assertThat().statusCode(201)
+        .and().body("jwt", not(blankOrNullString()))
+        .extract().body().jsonPath().getString("jwt");
   }
 
   public Response saveDeviceState(String sessionId, String body) {
