@@ -19,6 +19,11 @@ public class InternalWalletClient implements WalletClient {
   }
 
   @Override
+  public String createWalletInstanceAttestation(ECKey bindingKey) {
+    return attestationIssuer.getWalletInstanceAttestation(bindingKey);
+  }
+
+  @Override
   public String createKeyAttestation(ECKey bindingKey, String nonce) {
     return attestationIssuer.getKeyAttestation(bindingKey, nonce);
   }

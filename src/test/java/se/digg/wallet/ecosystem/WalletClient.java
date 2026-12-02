@@ -8,5 +8,8 @@ import com.nimbusds.jose.jwk.ECKey;
 
 public interface WalletClient {
 
+  String createWalletInstanceAttestation(ECKey bindingKey);
+
   String createKeyAttestation(ECKey bindingKey, String nonce);
+
 }

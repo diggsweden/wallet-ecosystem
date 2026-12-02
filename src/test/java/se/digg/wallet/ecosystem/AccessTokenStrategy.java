@@ -12,7 +12,7 @@ public enum AccessTokenStrategy {
   DPOP {
     @Override
     public String applyTo(
-        WalletAttestationIssuerClient attestationIssuer, KeycloakClient keycloak,
+        WalletClient wallet, KeycloakClient keycloak,
         ECKey bindingKey, Map<String, String> parameters) throws JOSEException {
 
       return keycloak.getDpopAccessToken("pid-issuer-realm", bindingKey, parameters);
@@ -21,17 +21,17 @@ public enum AccessTokenStrategy {
   DPOP_WITH_CLIENT_ATTESTATION {
     @Override
     public String applyTo(
-        WalletAttestationIssuerClient attestationIssuer, KeycloakClient keycloak,
+        WalletClient wallet, KeycloakClient keycloak,
         ECKey bindingKey, Map<String, String> parameters) throws JOSEException {
 
-      String wia = attestationIssuer.getWalletInstanceAttestation(bindingKey);
+      String wia = wallet.createWalletInstanceAttestation(bindingKey);
       return keycloak.getDpopAccessTokenWithClientAttestation(
           "pid-issuer-realm", bindingKey, wia, parameters);
     }
   };
 
   public abstract String applyTo(
-      WalletAttestationIssuerClient attestationIssuer,
+      WalletClient wallet,
       KeycloakClient keycloak,
       ECKey bindingKey,
       Map<String, String> parameters) throws JOSEException;

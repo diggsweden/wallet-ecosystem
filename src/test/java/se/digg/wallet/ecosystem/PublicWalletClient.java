@@ -27,6 +27,11 @@ public class PublicWalletClient implements WalletClient {
   }
 
   @Override
+  public String createWalletInstanceAttestation(ECKey bindingKey) {
+    return gateway.createWalletInstanceAttestation(sessionId, bindingKey);
+  }
+
+  @Override
   public String createKeyAttestation(ECKey bindingKey, String nonce) {
     return gateway
         .tryCreateKeyAttestation(sessionId, bindingKey, nonce)
