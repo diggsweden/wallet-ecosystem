@@ -8,10 +8,21 @@ import static org.hamcrest.Matchers.blankOrNullString;
 import static org.hamcrest.Matchers.not;
 import static se.digg.wallet.ecosystem.RestAssuredSugar.given;
 
+import com.nimbusds.jose.Algorithm;
+import com.nimbusds.jose.JOSEException;
+import com.nimbusds.jose.JWSAlgorithm;
+import com.nimbusds.jose.JWSHeader;
+import com.nimbusds.jose.crypto.ECDSASigner;
+import com.nimbusds.jose.jwk.Curve;
 import com.nimbusds.jose.jwk.ECKey;
+import com.nimbusds.jose.jwk.KeyUse;
+import com.nimbusds.jose.jwk.gen.ECKeyGenerator;
+import com.nimbusds.jwt.JWTClaimsSet;
+import com.nimbusds.jwt.SignedJWT;
 import io.restassured.http.ContentType;
 import io.restassured.response.Response;
 import java.net.URI;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -57,6 +68,22 @@ public class WalletClientGatewayClient {
         .get(base.resolve("util/v0/maintenance-windows"));
   }
 
+  public String createSession() throws JOSEException {
+    ECKey deviceKey =
+        new ECKeyGenerator(Curve.P_256)
+            .keyID("device-key-" + java.util.UUID.randomUUID())
+            .algorithm(Algorithm.NONE)
+            .keyUse(KeyUse.SIGNATURE)
+            .generate();
+
+    var accountId =
+        createAccount(
+            "{\"deviceKey\": %s}".formatted(deviceKey.toPublicJWK().toJSONString()));
+    var sessionNonce = initChallenge(accountId, deviceKey.getKeyID());
+    var signedJwt = createSignedJwt(deviceKey, sessionNonce);
+    return respondToChallenge(signedJwt);
+  }
+
   public String createAccount(String postBody) {
     return given()
         .when()
@@ -78,6 +105,20 @@ public class WalletClientGatewayClient {
         .assertThat().statusCode(200)
         .and().body("nonce", not(blankOrNullString()))
         .extract().body().jsonPath().getString("nonce");
+  }
+
+  private static String createSignedJwt(ECKey ecJwk, String nonce) throws JOSEException {
+    var claims =
+        new JWTClaimsSet.Builder()
+            .claim("nonce", nonce)
+            .expirationTime(new Date(new Date().getTime() + 60 * 1000))
+            .build();
+    var header = new JWSHeader.Builder(JWSAlgorithm.ES256).keyID(ecJwk.getKeyID()).build();
+    var signedJwt = new SignedJWT(header, claims);
+
+    signedJwt.sign(new ECDSASigner(ecJwk));
+
+    return signedJwt.serialize();
   }
 
   public String respondToChallenge(String signedJwt) {
