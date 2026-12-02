@@ -148,11 +148,7 @@ public class WalletClientGatewayTest {
   @Test
   void serves_wallet_instance_attestation() {
     var ecKey = generateKey();
-    var jwt = walletClientGateway.createWalletInstanceAttestation(session, ecKey)
-        .then().assertThat()
-        .statusCode(201)
-        .and().body("jwt", not(blankOrNullString()))
-        .extract().body().jsonPath().getString("jwt");
+    var jwt = walletClientGateway.createWalletInstanceAttestation(session, ecKey);
     assertDoesNotThrow(() -> SignedJWT.parse(jwt),
         "The Wallet Instance Attestation result JWT could not be parsed");
   }

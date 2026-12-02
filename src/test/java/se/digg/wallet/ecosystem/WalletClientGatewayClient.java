@@ -136,7 +136,7 @@ public class WalletClientGatewayClient {
         .extract().body().jsonPath().get("sessionId");
   }
 
-  public Response createWalletInstanceAttestation(String sessionId, ECKey bindingKey) {
+  public String createWalletInstanceAttestation(String sessionId, ECKey bindingKey) {
     Map<String, Object> body = new HashMap<>();
     body.put("key", bindingKey.toPublicJWK().toJSONObject());
     return given()
@@ -145,7 +145,11 @@ public class WalletClientGatewayClient {
         .body(body)
         .header("Session", sessionId)
         .header("X-API-KEY", API_KEY)
-        .post(base.resolve("attestation/v0/wallet-instance-attestations"));
+        .post(base.resolve("attestation/v0/wallet-instance-attestations"))
+        .then().assertThat()
+        .statusCode(201)
+        .and().body("jwt", not(blankOrNullString()))
+        .extract().body().jsonPath().getString("jwt");
   }
 
   public Response getLoteProviders(String sessionId) {
