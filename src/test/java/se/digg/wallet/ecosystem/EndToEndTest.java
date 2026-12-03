@@ -37,22 +37,26 @@ public class EndToEndTest {
             "Public route - direct_post",
             IssuanceAgent.builder().wallet(PublicWalletClient.withDefaultConfiguration()).build(),
             ResponseMode.DIRECT_POST,
-            new VerifierBackendClient()),
+            new VerifierBackendClient(),
+            Property.VERIFIER_AUDIENCE.getValue()),
         Arguments.argumentSet(
             "Internal route - direct_post",
             IssuanceAgent.builder().wallet(new InternalWalletClient()).build(),
             ResponseMode.DIRECT_POST,
-            new VerifierBackendClient()),
+            new VerifierBackendClient(),
+            Property.VERIFIER_AUDIENCE.getValue()),
         Arguments.argumentSet(
             "Public route - direct_post.jwt",
             IssuanceAgent.builder().wallet(PublicWalletClient.withDefaultConfiguration()).build(),
             ResponseMode.DIRECT_POST_JWT,
-            new VerifierBackendClient()),
+            new VerifierBackendClient(),
+            Property.VERIFIER_AUDIENCE.getValue()),
         Arguments.argumentSet(
             "PTS",
             IssuanceAgent.builder().wallet(PublicWalletClient.withDefaultConfiguration()).build(),
             ResponseMode.DIRECT_POST,
-            new VerifierBackendClient(ServiceIdentifier.PTS_VERIFIER_BACKEND.toUri())),
+            new VerifierBackendClient(ServiceIdentifier.PTS_VERIFIER_BACKEND.toUri()),
+            Property.PTS_VERIFIER_AUDIENCE.getValue()),
         Arguments.argumentSet(
             "Legacy client - wallet-dev - direct_post",
             IssuanceAgent.builder()
@@ -61,14 +65,15 @@ public class EndToEndTest {
                 .with(AccessTokenStrategy.DPOP)
                 .build(),
             ResponseMode.DIRECT_POST,
-            new VerifierBackendClient()));
+            new VerifierBackendClient(),
+            Property.VERIFIER_AUDIENCE.getValue()));
   }
 
   @ParameterizedTest
   @MethodSource("testCases")
   void supportsIssuanceAndPresentationOfPid(
-      IssuanceAgent issuer, ResponseMode responseMode, VerifierBackendClient verifierBackend)
-      throws Exception {
+      IssuanceAgent issuer, ResponseMode responseMode, VerifierBackendClient verifierBackend,
+      String audience) throws Exception {
     // 1. Initialize transaction
     String nonce = UUID.randomUUID().toString();
     String dcqlId = UUID.randomUUID().toString();
@@ -97,7 +102,7 @@ public class EndToEndTest {
 
     // 4. Create vp_token
     String vpToken =
-        VerifiablePresentationToken.asString(rawCredential, bindingKey, nonce);
+        VerifiablePresentationToken.asString(rawCredential, bindingKey, nonce, audience);
 
     // 5. Post wallet response
     Response postWalletResponse =
