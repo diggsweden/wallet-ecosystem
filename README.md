@@ -106,6 +106,17 @@ through Podman UI):
 
 ---
 
+### 3. Pull certificates
+
+Some of our services uses short-lived certificates.
+In order to have valid certificates, you must pull valid certificates before starting the environment.
+
+```shell
+src/main/bash/pull-pts-registration-certificate-env.sh
+```
+
+---
+
 ## Running the Environment
 
 ### 1. Pull the Latest Images

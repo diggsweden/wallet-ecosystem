@@ -114,6 +114,8 @@ jobs:
           cd wallet-ecosystem
           cp .env.example .env
 
+          src/main/bash/pull-pts-registration-certificate-env.sh
+
           # Create transient override
           cat <<EOF > docker-compose.override.yaml
           services:
