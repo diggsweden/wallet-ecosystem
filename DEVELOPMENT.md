@@ -46,7 +46,7 @@ This guide outlines core essentials for developing in this project.
    just install
    ```
 
-   This will clone devbase-check and install all required tools via mise.
+   This installs the pinned tools, including Nanolinter, via mise.
 
 ### Prerequisites - macOS
 
@@ -84,7 +84,7 @@ This guide outlines core essentials for developing in this project.
    just install
    ```
 
-   This will clone devbase-check and install all required tools via mise.
+   This installs the pinned tools, including Nanolinter, via mise.
 
 ### IDE Setup
 
@@ -309,7 +309,8 @@ of the `rejectsCredentialFromUntrustedSource` test method.
 ### Quality Checks
 
 This project uses `just` + `mise` for local quality checks.
-The same checks run in CI on pull requests.
+On pull requests, Forge CI runs the corresponding checks with nanolinter,
+configured in `nanolinter.toml`.
 
 #### Running Quality Checks
 
