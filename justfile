@@ -5,13 +5,6 @@
 # Quality checks and automation for Wallet Ecosystem
 # Run 'just' to see available commands
 
-devtools_repo := env("DEVBASE_CHECK_REPO", "https://github.com/diggsweden/devbase-check")
-devtools_dir := env("XDG_DATA_HOME", env("HOME") + "/.local/share") + "/devbase-check"
-lint := devtools_dir + "/linters"
-node_lint := devtools_dir + "/linters/node"
-java_lint := devtools_dir + "/linters/java"
-colors := devtools_dir + "/utils/colors.sh"
-
 maven_opts := "--batch-mode --no-transfer-progress --errors -Dstyle.color=always"
 
 pki_image := "ghcr.io/diggsweden/wallet-pki-tool:v0.1.5"
@@ -29,8 +22,8 @@ NC := "\\033[0m"
 
 # Display available recipes
 default:
-    @printf "{{CYAN_BOLD}} Wallet Ecosystem{{NC}}\n\n"
-    @printf "Quick start: {{GREEN}}just install{{NC}} | {{BLUE}}just verify{{NC}}\n\n"
+    @printf "{{ CYAN_BOLD }} Wallet Ecosystem{{ NC }}\n\n"
+    @printf "Quick start: {{ GREEN }}just install{{ NC }} | {{ BLUE }}just verify{{ NC }}\n\n"
     @just --list --unsorted
 
 # ==================================================================================== #
@@ -39,39 +32,21 @@ default:
 
 # ▪ Install devtools and tools
 [group('setup')]
-install: setup-devtools tools-install npm-install
+install: tools-install npm-install
 
-# ▪ Setup devtools (clone or update)
+# ▪ Install the pinned development tools
 [group('setup')]
 setup-devtools:
-    #!/usr/bin/env bash
-    set -euo pipefail
-    if [[ -d "{{devtools_dir}}" ]]; then
-        # setup.sh handles update checks with 1-hour cache
-        if [[ -f "{{devtools_dir}}/scripts/setup.sh" ]]; then
-            "{{devtools_dir}}/scripts/setup.sh" "{{devtools_repo}}" "{{devtools_dir}}"
-        fi
-    else
-        printf "Cloning devbase-check to %s...\n" "{{devtools_dir}}"
-        mkdir -p "$(dirname "{{devtools_dir}}")"
-        git clone --depth 1 "{{devtools_repo}}" "{{devtools_dir}}"
-        git -C "{{devtools_dir}}" fetch --tags --depth 1 --quiet
-        latest=$(git -C "{{devtools_dir}}" describe --tags --abbrev=0 origin/main 2>/dev/null || echo "")
-        if [[ -n "$latest" ]]; then
-            git -C "{{devtools_dir}}" fetch --depth 1 origin tag "$latest" --quiet
-            git -C "{{devtools_dir}}" checkout "$latest" --quiet
-        fi
-        printf "Installed devbase-check %s\n" "${latest:-main}"
-    fi
+    @mise install
 
 # Check required tools are installed
 [group('setup')]
-check-tools: _ensure-devtools
-    @{{devtools_dir}}/scripts/check-tools.sh --check-devtools mise git just java mvn rumdl yamlfmt actionlint gitleaks shellcheck shfmt gommitlint reuse
+check-tools:
+    @mise exec -- nanolinter check-tools --required-for-plan
 
 # Install tools via mise
 [group('setup')]
-tools-install: _ensure-devtools
+tools-install:
     @mise install
 
 # Install npm dependencies (for prettier XML)
@@ -114,8 +89,8 @@ document:
 
 # ▪ Run all checks (linters only - tests require podman-compose)
 [group('verify')]
-verify: _ensure-devtools check-tools
-    @{{devtools_dir}}/scripts/verify.sh
+verify: check-tools
+    @mise exec -- nanolinter verify
 
 # ==================================================================================== #
 # LINT - Code quality checks
@@ -123,78 +98,78 @@ verify: _ensure-devtools check-tools
 
 # ▪ Run all linters with summary
 [group('lint')]
-lint-all: _ensure-devtools
-    @{{devtools_dir}}/scripts/verify.sh
+lint-all:
+    @mise exec -- nanolinter verify
 
 # Validate version control
 [group('lint')]
 lint-version-control:
-    @{{lint}}/version-control.sh
+    @mise exec -- nanolinter lint version-control
 
 # Validate commit messages
 [group('lint')]
 lint-commits:
-    @{{lint}}/commits.sh
+    @mise exec -- nanolinter lint commits
 
 # Scan for secrets
 [group('lint')]
 lint-secrets:
-    @{{lint}}/secrets.sh
+    @mise exec -- nanolinter lint secrets
 
 # Lint YAML files
 [group('lint')]
 lint-yaml:
-    @{{lint}}/yaml.sh check
+    @mise exec -- nanolinter lint yaml
 
 # Lint markdown files
 [group('lint')]
 lint-markdown:
-    @{{lint}}/markdown.sh check
+    @mise exec -- nanolinter lint markdown
 
 # Lint shell scripts
 [group('lint')]
 lint-shell:
-    @{{lint}}/shell.sh
+    @mise exec -- nanolinter lint shell
 
 # Check shell formatting
 [group('lint')]
 lint-shell-fmt:
-    @{{lint}}/shell-fmt.sh check
+    @mise exec -- nanolinter lint shell-format
 
 # Lint GitHub Actions
 [group('lint')]
 lint-actions:
-    @{{lint}}/github-actions.sh
+    @mise exec -- nanolinter lint actions
 
 # Check license compliance
 [group('lint')]
 lint-license:
-    @{{lint}}/license.sh
+    @mise exec -- nanolinter lint license
 
 # Lint XML files
 [group('lint')]
 lint-xml:
-    @{{lint}}/xml.sh
+    @mise exec -- nanolinter lint xml
 
 # Lint Java code (all: checkstyle, pmd, spotbugs)
 [group('lint')]
 lint-java:
-    @{{java_lint}}/lint.sh
+    @mise exec -- nanolinter lint java
 
 # Lint Java - checkstyle only
 [group('lint')]
 lint-java-checkstyle:
-    @{{java_lint}}/checkstyle.sh
+    @mise exec -- nanolinter lint java-checkstyle
 
 # Lint Java - pmd only
 [group('lint')]
 lint-java-pmd:
-    @{{java_lint}}/pmd.sh
+    @mise exec -- nanolinter lint java-pmd
 
 # Check Java formatting
 [group('lint')]
 lint-java-fmt:
-    @{{java_lint}}/format.sh check
+    @mise exec -- nanolinter lint java-format
 
 # Lint container files (Containerfile)
 [group('lint')]
@@ -203,7 +178,7 @@ lint-container:
 # Lint Node - prettier check only
 [group('lint')]
 lint-node-format:
-    @{{node_lint}}/format.sh check
+    @mise exec -- nanolinter lint node-format
 
 # ==================================================================================== #
 # LINT-FIX - Auto-fix code issues
@@ -211,35 +186,35 @@ lint-node-format:
 
 # ▪ Fix all auto-fixable issues
 [group('lint-fix')]
-lint-fix: _ensure-devtools lint-yaml-fix lint-markdown-fix lint-shell-fmt-fix lint-java-fmt-fix lint-node-format-fix
+lint-fix: lint-yaml-fix lint-markdown-fix lint-shell-fmt-fix lint-java-fmt-fix lint-node-format-fix
     #!/usr/bin/env bash
-    source "{{colors}}"
-    just_success "All auto-fixes completed"
+    set -euo pipefail
+    printf '%s\n' "All auto-fixes completed"
 
 # Fix YAML formatting
 [group('lint-fix')]
 lint-yaml-fix:
-    @{{lint}}/yaml.sh fix
+    @mise exec -- nanolinter lint yaml --fix
 
 # Fix markdown formatting
 [group('lint-fix')]
 lint-markdown-fix:
-    @{{lint}}/markdown.sh fix
+    @mise exec -- nanolinter lint markdown --fix
 
 # Fix shell formatting
 [group('lint-fix')]
 lint-shell-fmt-fix:
-    @{{lint}}/shell-fmt.sh fix
+    @mise exec -- nanolinter lint shell-format --fix
 
 # Fix Java formatting
 [group('lint-fix')]
 lint-java-fmt-fix:
-    @{{java_lint}}/format.sh fix
+    @mise exec -- nanolinter lint java-format --fix
 
 # Fix Node formatting
 [group('lint-fix')]
 lint-node-format-fix:
-    @{{node_lint}}/format.sh fix
+    @mise exec -- nanolinter lint node-format --fix
 # ==================================================================================== #
 # PODMAN COMPOSE - Service orchestration
 # ==================================================================================== #
@@ -262,7 +237,7 @@ pull:
 # View service logs (optionally specify service name)
 [group('podman')]
 logs service="":
-    podman compose logs -f {{service}}
+    podman compose logs -f {{ service }}
 
 # Show service status
 [group('podman')]
@@ -272,7 +247,7 @@ status:
 # Restart a specific service
 [group('podman')]
 restart service:
-    podman compose restart {{service}}
+    podman compose restart {{ service }}
 
 # ==================================================================================== #
 # TEST - Integration tests (requires podman compose services)
@@ -283,30 +258,27 @@ restart service:
 test:
     #!/usr/bin/env bash
     set -euo pipefail
-    source "{{colors}}"
-    just_header "Running" "mvn test"
-    mvn {{maven_opts}} test
-    just_success "Tests completed"
+    printf '%s\n' "Running" "mvn test"
+    mvn {{ maven_opts }} test
+    printf '%s\n' "Tests completed"
 
 # Run Maven verify
 [group('test')]
 verify-maven:
     #!/usr/bin/env bash
     set -euo pipefail
-    source "{{colors}}"
-    just_header "Running" "mvn verify"
-    mvn {{maven_opts}} verify
-    just_success "Maven verify completed"
+    printf '%s\n' "Running" "mvn verify"
+    mvn {{ maven_opts }} verify
+    printf '%s\n' "Maven verify completed"
 
 # Generate test report
 [group('test')]
 produce-test-report:
     #!/usr/bin/env bash
     set -euo pipefail
-    source "{{colors}}"
-    just_header "Running" "mvn exec:exec"
-    mvn {{maven_opts}} exec:exec
-    just_success "Maven exec:exec completed"
+    printf '%s\n' "Running" "mvn exec:exec"
+    mvn {{ maven_opts }} exec:exec
+    printf '%s\n' "Maven exec:exec completed"
 
 # ==================================================================================== #
 # CERTS - Certificate management
@@ -330,10 +302,10 @@ certs-tls:
 [positional-arguments]
 pki *args:
     podman run --rm --pull=missing --userns=keep-id --user "$(id -u):$(id -g)" \
-        --env-file "{{pki_env_file}}" \
+        --env-file "{{ pki_env_file }}" \
         --volume "$PWD:/workspace:z" \
         --volume "$PWD/config/certificates/ca:/workspace/config/certificates/ca:ro,z" \
-        --workdir /workspace "{{pki_image}}" \
+        --workdir /workspace "{{ pki_image }}" \
         "$@"
 
 # Generate Utvecklarportalen PKI before the ecosystem certificates and LoTE
@@ -365,7 +337,3 @@ certs: certs-tls pki-generate
 # ==================================================================================== #
 # INTERNAL
 # ==================================================================================== #
-
-[private]
-_ensure-devtools:
-    @just setup-devtools
