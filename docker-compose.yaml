@@ -134,7 +134,7 @@ services:
       - wallet-ecosystem-network
 
   wallet-attestation-issuer:
-    image: ghcr.io/diggsweden/wallet-attestation-issuer:v0.3.2@sha256:930be9a80012ccfe8e108dc727af7c276e034c1819464c508cdc9bef4d40af38
+    image: ghcr.io/diggsweden/wallet-attestation-issuer:v0.3.3@sha256:20977e301768cf3deb9776232fa46b0a75ea99e7d060ea67b78bb3efbfaecd9b
     container_name: wallet-attestation-issuer
     hostname: wallet-attestation-issuer
     volumes:
