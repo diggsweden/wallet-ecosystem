@@ -14,6 +14,7 @@ import com.nimbusds.jose.JOSEException;
 import com.nimbusds.jose.crypto.ECDSASigner;
 import com.nimbusds.jose.jwk.Curve;
 import com.nimbusds.jose.jwk.gen.ECKeyGenerator;
+import com.nimbusds.jwt.JWTClaimsSet;
 import com.nimbusds.jwt.SignedJWT;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -21,7 +22,9 @@ import java.security.cert.CertPathValidatorException;
 import java.security.cert.CertificateFactory;
 import java.security.cert.PKIXReason;
 import java.security.cert.X509Certificate;
+import java.sql.Date;
 import java.text.ParseException;
+import java.time.Instant;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -118,6 +121,48 @@ class ListOfTrustedEntitiesTest {
             registrationCertificateSignedByAnotherKey));
     assertThat(exception.getMessage(),
         containsString("The registration certificate was not signed by expected key"));
+  }
+
+  @Test
+  void rejectsRegistrationCertificateNotYetValid() throws Exception {
+    Instant now = Instant.parse("2026-10-30T12:00:00Z");
+    var signedJwt = new SignedJWT(
+        configuredRegistrationCertificate.getHeader(),
+        new JWTClaimsSet.Builder(configuredRegistrationCertificate.getJWTClaimsSet())
+            .notBeforeTime(Date.from(now.plusSeconds(1)))
+            .build());
+
+    var registrationCertificateSignedByAnotherKey = signWithAnotherKey(signedJwt);
+
+    var exception = assertThrows(AssertionError.class,
+        () -> subject.validateRegistrationCertificate(
+            registrationCertificateSignedByAnotherKey, now));
+    assertThat(exception.getMessage(), is(
+        "The registration certificate is not yet valid. "
+            + "Expected current time >= 'not before', "
+            + "but current time was '2026-10-30T12:00:00Z' "
+            + "and 'not before' was '2026-10-30T12:00:01Z'."));
+  }
+
+  @Test
+  void rejectsExpiredRegistrationCertificate() throws Exception {
+    Instant now = Instant.parse("2026-10-30T12:00:00Z");
+    var signedJwt = new SignedJWT(
+        configuredRegistrationCertificate.getHeader(),
+        new JWTClaimsSet.Builder(configuredRegistrationCertificate.getJWTClaimsSet())
+            .expirationTime(Date.from(now.minusSeconds(1)))
+            .build());
+
+    var registrationCertificateSignedByAnotherKey = signWithAnotherKey(signedJwt);
+
+    var exception = assertThrows(AssertionError.class,
+        () -> subject.validateRegistrationCertificate(
+            registrationCertificateSignedByAnotherKey, now));
+    assertThat(exception.getMessage(), is(
+        "The registration certificate has expired. "
+            + "Expected current time <= 'expiration time', "
+            + "but current time was '2026-10-30T12:00:00Z' "
+            + "and 'expiration time' was '2026-10-30T11:59:59Z'."));
   }
 
   @Test

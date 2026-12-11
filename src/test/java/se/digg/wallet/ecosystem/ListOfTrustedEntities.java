@@ -23,6 +23,8 @@ import java.security.cert.CertificateFactory;
 import java.security.cert.PKIXParameters;
 import java.security.cert.TrustAnchor;
 import java.security.cert.X509Certificate;
+import java.time.Instant;
+import java.util.Date;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -88,6 +90,32 @@ public class ListOfTrustedEntities {
 
   void validateRegistrationCertificate(SignedJWT registrationCertificate)
       throws Exception {
+    validateRegistrationCertificate(registrationCertificate, Instant.now());
+  }
+
+  public void validateRegistrationCertificate(SignedJWT registrationCertificate, Instant now)
+      throws Exception {
+
+    Date notBefore = registrationCertificate.getJWTClaimsSet().getNotBeforeTime();
+    if (notBefore != null && now.isBefore(notBefore.toInstant())) {
+      throw new AssertionError(String.format(
+          "The registration certificate is not yet valid. "
+              + "Expected current time >= 'not before', "
+              + "but current time was '%s' "
+              + "and 'not before' was '%s'.",
+          now, notBefore.toInstant()));
+    }
+
+    Date expirationTime = registrationCertificate.getJWTClaimsSet().getExpirationTime();
+    if (expirationTime != null && now.isAfter(expirationTime.toInstant())) {
+      throw new AssertionError(String.format(
+          "The registration certificate has expired. "
+              + "Expected current time <= 'expiration time', "
+              + "but current time was '%s' "
+              + "and 'expiration time' was '%s'.",
+          now, expirationTime.toInstant()));
+    }
+
     var certificateChain = registrationCertificate.getHeader().getX509CertChain().stream()
         .map(ListOfTrustedEntities::certificateFromBase64)
         .toList();
@@ -126,8 +154,6 @@ public class ListOfTrustedEntities {
         .flatMap(service -> service.serviceInformation().serviceDigitalIdentity()
             .x509Certificates().stream())
         .map(certificate -> certificateFromBase64(certificate.val()))
-        // Trust the issuing CA, not the leaf certificate
-        .filter(certificate -> certificate.getBasicConstraints() >= 0)
         .collect(Collectors.toSet());
 
     assertThat(trustedCertificates, not(empty()));
