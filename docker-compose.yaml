@@ -392,6 +392,7 @@ services:
       PROPERTIES_WALLETR2PS_BASEURL: "http://wallet-bff:8088"
       PROPERTIES_FEATUREFLAGS_FILEPATH: "/etc/wallet-client-gateway/feature-flags.json"
       PROPERTIES_CLIENTCONFIG_FEATURES: "example"
+      PROPERTIES_AUTHCHALLENGE_AUDIENCE: "https://localhost/wallet-client-gateway"
       PROPERTIES_LOTEPROVIDERS_0_ID: "DIGG Local"
       PROPERTIES_LOTEPROVIDERS_0_URL: "https://localhost/trust-source/signed/trusted-entities.json"
       SPRING_DATA_REDIS_HOST: "wallet-client-gateway-valkey"
