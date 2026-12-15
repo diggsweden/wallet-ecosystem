@@ -10,6 +10,7 @@ import static se.digg.wallet.ecosystem.RestAssuredSugar.given;
 
 import com.nimbusds.jose.Algorithm;
 import com.nimbusds.jose.JOSEException;
+import com.nimbusds.jose.JOSEObjectType;
 import com.nimbusds.jose.JWSAlgorithm;
 import com.nimbusds.jose.JWSHeader;
 import com.nimbusds.jose.crypto.ECDSASigner;
@@ -69,6 +70,32 @@ public class WalletClientGatewayClient {
   }
 
   public String createSession() throws JOSEException {
+    var challenge = startChallenge();
+    var signedJwt = createSignedJwt(challenge.deviceKey(), challenge.nonce());
+    return respondToChallenge(signedJwt);
+  }
+
+  /** A session from the v1 challenge response, which requires typ, aud, sub and iat. */
+  public String createSessionV1() throws JOSEException {
+    var challenge = startChallenge();
+    var signedJwt = createSignedJwtV1(challenge, audience());
+    return respondToChallengeV1(signedJwt)
+        .then()
+        .assertThat().statusCode(200)
+        .and().body("sessionId", not(blankOrNullString()))
+        .extract().body().jsonPath().get("sessionId");
+  }
+
+  /** The gateway's public URL, which v1 challenge JWTs must name as aud. */
+  public static String audience() {
+    return Property.WALLET_CLIENT_GATEWAY_BASE_URI.getValue();
+  }
+
+  /** A device key, its new account and a challenge nonce for it, ready to be signed. */
+  public record Challenge(ECKey deviceKey, String accountId, String nonce) {
+  }
+
+  public Challenge startChallenge() throws JOSEException {
     ECKey deviceKey =
         new ECKeyGenerator(Curve.P_256)
             .keyID("device-key-" + java.util.UUID.randomUUID())
@@ -79,9 +106,8 @@ public class WalletClientGatewayClient {
     var accountId =
         createAccount(
             "{\"deviceKey\": %s}".formatted(deviceKey.toPublicJWK().toJSONString()));
-    var sessionNonce = initChallenge(accountId, deviceKey.getKeyID());
-    var signedJwt = createSignedJwt(deviceKey, sessionNonce);
-    return respondToChallenge(signedJwt);
+    var nonce = initChallenge(accountId, deviceKey.getKeyID());
+    return new Challenge(deviceKey, accountId, nonce);
   }
 
   public String createAccount(String postBody) {
@@ -107,7 +133,7 @@ public class WalletClientGatewayClient {
         .extract().body().jsonPath().getString("nonce");
   }
 
-  private static String createSignedJwt(ECKey ecJwk, String nonce) throws JOSEException {
+  public static String createSignedJwt(ECKey ecJwk, String nonce) throws JOSEException {
     var claims =
         new JWTClaimsSet.Builder()
             .claim("nonce", nonce)
@@ -119,6 +145,38 @@ public class WalletClientGatewayClient {
     signedJwt.sign(new ECDSASigner(ecJwk));
 
     return signedJwt.serialize();
+  }
+
+  /** The challenge JWT the v1 response requires: typ, aud (the gateway), sub (the account), iat. */
+  public static String createSignedJwtV1(Challenge challenge, String audience)
+      throws JOSEException {
+    var now = new Date();
+    var claims =
+        new JWTClaimsSet.Builder()
+            .claim("nonce", challenge.nonce())
+            .subject(challenge.accountId())
+            .audience(audience)
+            .issueTime(now)
+            .expirationTime(new Date(now.getTime() + 60 * 1000))
+            .build();
+    var header = new JWSHeader.Builder(JWSAlgorithm.ES256)
+        .type(new JOSEObjectType("wallet-auth-challenge+jwt"))
+        .keyID(challenge.deviceKey().getKeyID())
+        .build();
+    var signedJwt = new SignedJWT(header, claims);
+
+    signedJwt.sign(new ECDSASigner(challenge.deviceKey()));
+
+    return signedJwt.serialize();
+  }
+
+  public Response respondToChallengeV1(String signedJwt) {
+    return given()
+        .when().contentType(ContentType.JSON).body("""
+            {
+              "signedJwt": "%s"
+            }""".formatted(signedJwt))
+        .post(base.resolve("public/auth/v1/session/response"));
   }
 
   public String respondToChallenge(String signedJwt) {

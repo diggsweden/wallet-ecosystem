@@ -88,6 +88,35 @@ public class WalletClientGatewayTest {
     assertThat("accountId should be UUID", UUID.fromString(accountId), instanceOf(UUID.class));
   }
 
+  @Test
+  void v1_challenge_response_gives_session_that_authorizes_requests() throws Exception {
+    var sessionV1 = walletClientGateway.createSessionV1();
+
+    walletClientGateway.getLoteProviders(sessionV1)
+        .then().assertThat()
+        .statusCode(200);
+  }
+
+  @Test
+  void v1_challenge_response_rejects_challenge_signed_the_v0_way() throws Exception {
+    var challenge = walletClientGateway.startChallenge();
+    var v0Jwt = WalletClientGatewayClient.createSignedJwt(challenge.deviceKey(), challenge.nonce());
+
+    walletClientGateway.respondToChallengeV1(v0Jwt)
+        .then().assertThat()
+        .statusCode(401);
+  }
+
+  @Test
+  void v1_challenge_response_rejects_challenge_for_another_audience() throws Exception {
+    var challenge = walletClientGateway.startChallenge();
+    var jwt = WalletClientGatewayClient.createSignedJwtV1(challenge, "https://other.example");
+
+    walletClientGateway.respondToChallengeV1(jwt)
+        .then().assertThat()
+        .statusCode(401);
+  }
+
   @Disabled
   void saveDeviceState() {
     var request = """
