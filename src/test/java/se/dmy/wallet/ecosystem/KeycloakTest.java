@@ -37,7 +37,7 @@ class KeycloakTest {
   @ParameterizedTest
   @ValueSource(strings = {"live", "ready", "started", ""})
   @DisabledIfEnvironmentVariable(
-      named = "DIGG_WALLET_ECOSYSTEM_SKIP_TESTS_FOR_KEYCLOAK_HEALTH",
+      named = "DMY_WALLET_ECOSYSTEM_SKIP_TESTS_FOR_KEYCLOAK_HEALTH",
       matches = "true")
   void isHealthy(String path) {
     keycloak.tryGetHealth(path)

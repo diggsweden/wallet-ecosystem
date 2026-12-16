@@ -57,6 +57,6 @@ public enum Property {
   }
 
   String getEnvironmentVariableName() {
-    return String.format("DIGG_WALLET_ECOSYSTEM_%s", name());
+    return String.format("DMY_WALLET_ECOSYSTEM_%s", name());
   }
 }

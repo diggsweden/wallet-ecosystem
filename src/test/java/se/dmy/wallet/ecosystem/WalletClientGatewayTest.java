@@ -46,7 +46,7 @@ public class WalletClientGatewayTest {
 
   @Test
   @DisabledIfEnvironmentVariable(
-      named = "DIGG_WALLET_ECOSYSTEM_SKIP_TESTS_FOR_WALLET_CLIENT_GATEWAY_ACTUATOR",
+      named = "DMY_WALLET_ECOSYSTEM_SKIP_TESTS_FOR_WALLET_CLIENT_GATEWAY_ACTUATOR",
       matches = "true")
   void actuator_is_not_reachable_through_the_ingress() {
     // Actuator is served only on the internal management port.
@@ -61,7 +61,7 @@ public class WalletClientGatewayTest {
       "iOS, 2.0.0, 6, false"
   })
   @DisabledIfEnvironmentVariable(
-      named = "DIGG_WALLET_ECOSYSTEM_WALLET_CLIENT_GATEWAY_LOCAL_FEATURE_FLAGS_TESTING_ENABLED",
+      named = "DMY_WALLET_ECOSYSTEM_WALLET_CLIENT_GATEWAY_LOCAL_FEATURE_FLAGS_TESTING_ENABLED",
       matches = "(?i)false")
   void getClientConfig_shouldReturnTargetedFeatureFlags(String os, String version,
       int expectedCacheGenerationValue, boolean expectedExampleValue) {
@@ -73,7 +73,7 @@ public class WalletClientGatewayTest {
 
   @Test
   @DisabledIfEnvironmentVariable(
-      named = "DIGG_WALLET_ECOSYSTEM_WALLET_CLIENT_GATEWAY_LOCAL_FEATURE_FLAGS_TESTING_ENABLED",
+      named = "DMY_WALLET_ECOSYSTEM_WALLET_CLIENT_GATEWAY_LOCAL_FEATURE_FLAGS_TESTING_ENABLED",
       matches = "(?i)false")
   void getMaintenanceWindow_whenNoMaintenance_shouldReturnNoContent() {
     walletClientGateway.tryGetMaintenanceWindow().then()

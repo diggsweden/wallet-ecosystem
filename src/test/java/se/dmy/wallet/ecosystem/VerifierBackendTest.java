@@ -61,7 +61,7 @@ class VerifierBackendTest {
 
   @Test
   @DisabledIfEnvironmentVariable(
-      named = "DIGG_WALLET_ECOSYSTEM_SKIP_TESTS_FOR_VERIFIER_BACKEND_HEALTH",
+      named = "DMY_WALLET_ECOSYSTEM_SKIP_TESTS_FOR_VERIFIER_BACKEND_HEALTH",
       matches = "true")
   void isHealthy() {
     verifierBackend
@@ -193,7 +193,7 @@ class VerifierBackendTest {
 
   @Test
   @EnabledIfEnvironmentVariable(
-      named = "DIGG_WALLET_ECOSYSTEM_INCLUDE_TESTS_WITH_UNTRUSTED_ISSUER",
+      named = "DMY_WALLET_ECOSYSTEM_INCLUDE_TESTS_WITH_UNTRUSTED_ISSUER",
       matches = "true")
   void rejectsUntrustedPidIssuer() throws Exception {
     IssuanceAgent untrustedIssuer = IssuanceAgent.untrusted();
