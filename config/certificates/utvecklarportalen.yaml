@@ -6,7 +6,7 @@ schemaVersion: 3
 outputDirectory: ./config
 
 organization:
-  name: DIGG
+  name: Swedish Digitalisation Authority
   country: SE
   identifier: VATSE-12345678
 
