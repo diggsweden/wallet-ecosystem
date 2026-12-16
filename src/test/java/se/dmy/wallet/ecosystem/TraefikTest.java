@@ -1,0 +1,33 @@
+// SPDX-FileCopyrightText: 2027 Swedish Digitalisation Authority
+//
+// SPDX-License-Identifier: EUPL-1.2
+
+package se.dmy.wallet.ecosystem;
+
+import static org.hamcrest.Matchers.is;
+import static se.dmy.wallet.ecosystem.RestAssuredSugar.given;
+
+import org.junit.jupiter.api.Test;
+
+public class TraefikTest {
+
+  @Test
+  void respondsToPing() {
+    given()
+        .when()
+        .get("http://localhost:8080/ping")
+        .then()
+        .assertThat().statusCode(200)
+        .and().body(is("OK"));
+  }
+
+  @Test
+  void isHealthy() {
+    given()
+        .when()
+        .get("http://localhost:8080/dashboard")
+        .then()
+        .assertThat().statusCode(200)
+        .and().body("html.head.title", is("Traefik Proxy"));
+  }
+}

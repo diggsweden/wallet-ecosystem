@@ -10,7 +10,7 @@ SPDX-License-Identifier: CC0-1.0
   xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd"
 >
   <modelVersion>4.0.0</modelVersion>
-  <groupId>se.digg</groupId>
+  <groupId>se.dmy</groupId>
   <artifactId>wallet-ecosystem</artifactId>
   <version>0.0.1</version>
   <name>wallet-ecosystem</name>
