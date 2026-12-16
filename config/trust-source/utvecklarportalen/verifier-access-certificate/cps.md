@@ -1,7 +1,7 @@
 # Verifier Access Certificate CPS (Utvecklarportalen)
 
 <!--
-SPDX-FileCopyrightText: 2026 Digg - Agency for Digital Government
+SPDX-FileCopyrightText: 2027 Swedish Digitalisation Authority
 
 SPDX-License-Identifier: CC0-1.0
 -->

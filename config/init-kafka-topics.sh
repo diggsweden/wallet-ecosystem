@@ -1,6 +1,6 @@
 #!/bin/sh
 
-# SPDX-FileCopyrightText: 2026 Digg - Agency for Digital Government
+# SPDX-FileCopyrightText: 2027 Swedish Digitalisation Authority
 #
 # SPDX-License-Identifier: EUPL-1.2
 
