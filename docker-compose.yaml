@@ -147,10 +147,10 @@ services:
       WUA_KEYSTORE_PATH: "file:///opt/common/wallet_attestation_issuer.p12"
       WUA_KEYSTORE_PASSWORD: "${WALLET_ATTESTATION_ISSUER_KEYSTORE_PASSWORD:?Set WALLET_ATTESTATION_ISSUER_KEYSTORE_PASSWORD in .env}"
       WUA_KEYSTORE_ALIAS: "wallet_attestation_issuer"
-      WALLET_ATTESTATION_ISSUER_ISSUER: "Digg"
+      WALLET_ATTESTATION_ISSUER_ISSUER: "Swedish Digitalisation Authority"
       WALLET_ATTESTATION_ISSUER_WUA_STATUS: '{"status_list": {"idx": 412,"uri": "http://trust-source/signed/status-list.jwt"}}'
       WALLET_ATTESTATION_ISSUER_WIA_CLIENT_ID: "eudiw"
-      WALLET_ATTESTATION_ISSUER_WIA_WALLET_NAME: "Digg Wallet"
+      WALLET_ATTESTATION_ISSUER_WIA_WALLET_NAME: "Sweden's digital identity wallet"
       WALLET_ATTESTATION_ISSUER_WIA_WALLET_VERSION: "0.0.1"
       WALLET_ATTESTATION_ISSUER_WIA_WALLET_LINK: "${BASE_URL}/wallet-attestation-issuer"
       WALLET_ATTESTATION_ISSUER_WIA_CERTIFICATION_INFORMATION: "UNCERTIFIED"
