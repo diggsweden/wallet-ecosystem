@@ -304,7 +304,7 @@ pki *args:
     podman run --rm --pull=missing --userns=keep-id --user "$(id -u):$(id -g)" \
         --env-file "{{ pki_env_file }}" \
         --volume "$PWD:/workspace:z" \
-        --volume "$PWD/config/certificates/ca:/workspace/config/certificates/ca:ro,z" \
+        --volume "$PWD/config/certificates/ca:/workspace/config/certificates/ca:z" \
         --workdir /workspace "{{ pki_image }}" \
         "$@"
 
