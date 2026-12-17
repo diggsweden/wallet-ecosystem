@@ -191,7 +191,7 @@ services:
       - wallet-ecosystem-network
 
   pid-issuer:
-    image: ghcr.io/eu-digital-identity-wallet/eudi-srv-pid-issuer:v0.11.2@sha256:fa864aa2deaf22845ca935fc4ccf2fb51ece57f2ea8691119c42f847dee883cb
+    image: ghcr.io/eu-digital-identity-wallet/eudi-srv-pid-issuer:v0.11.3@sha256:90927db74747a31489498c03358f244651b5fa03a02685340274c1f4386587c6
     container_name: pid-issuer
     depends_on:
       keycloak:
