@@ -1,0 +1,21 @@
+// SPDX-FileCopyrightText: 2027 Swedish Digitalisation Authority
+//
+// SPDX-License-Identifier: EUPL-1.2
+
+package se.dmy.wallet.ecosystem;
+
+import static org.hamcrest.MatcherAssert.assertThat;
+import static org.hamcrest.Matchers.is;
+import static org.hamcrest.Matchers.notNullValue;
+
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
+
+class ServiceIdentifierTest {
+
+  @ParameterizedTest
+  @EnumSource(ServiceIdentifier.class)
+  void isValidUri(ServiceIdentifier s) {
+    assertThat(s.toUri(), is(notNullValue()));
+  }
+}

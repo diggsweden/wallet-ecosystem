@@ -220,9 +220,9 @@ In order to run the tests on alternate hosts,
 you can configure the location of those hosts using environment variables like so:
 
 ```shell
-env DIGG_WALLET_ECOSYSTEM_WALLET_ATTESTATION_ISSUER_BASE_URI=https://wallet-attestation-issuer.example.com \
-    DIGG_WALLET_ECOSYSTEM_PID_ISSUER_BASE_URI=https://pid-issuer.example.com \
-    DIGG_WALLET_ECOSYSTEM_KEYCLOAK_BASE_URI=https://keycloak.example.com \
+env DMY_WALLET_ECOSYSTEM_WALLET_ATTESTATION_ISSUER_BASE_URI=https://wallet-attestation-issuer.example.com \
+    DMY_WALLET_ECOSYSTEM_PID_ISSUER_BASE_URI=https://pid-issuer.example.com \
+    DMY_WALLET_ECOSYSTEM_KEYCLOAK_BASE_URI=https://keycloak.example.com \
     just test
 ```
 
@@ -230,8 +230,8 @@ When your host is configured with a specific API key you can configure the test
 suite like so:
 
 ```shell
-env DIGG_WALLET_ECOSYSTEM_WALLET_CLIENT_GATEWAY_BASE_URI=https://api.example.com \
-    DIGG_WALLET_ECOSYSTEM_WALLET_CLIENT_GATEWAY_API_KEY=my_api_key \
+env DMY_WALLET_ECOSYSTEM_WALLET_CLIENT_GATEWAY_BASE_URI=https://api.example.com \
+    DMY_WALLET_ECOSYSTEM_WALLET_CLIENT_GATEWAY_API_KEY=my_api_key \
     just test
 ```
 
@@ -241,13 +241,13 @@ Under some configurations the Keycloak health endpoints are not exposed.
 In order to avoid test failures in those situations, you can skip those tests like so:
 
 ```shell
-env DIGG_WALLET_ECOSYSTEM_SKIP_TESTS_FOR_KEYCLOAK_HEALTH=true just test
+env DMY_WALLET_ECOSYSTEM_SKIP_TESTS_FOR_KEYCLOAK_HEALTH=true just test
 ```
 
 Similarly, you can skip the verifier backend tests like so:
 
 ```shell
-env DIGG_WALLET_ECOSYSTEM_SKIP_TESTS_FOR_VERIFIER_BACKEND_HEALTH=true just test
+env DMY_WALLET_ECOSYSTEM_SKIP_TESTS_FOR_VERIFIER_BACKEND_HEALTH=true just test
 ```
 
 #### Excluding entire test cases
@@ -280,10 +280,10 @@ You can run it like so:
 
 ```shell
 env \
-	DIGG_WALLET_ECOSYSTEM_INCLUDE_TESTS_WITH_UNTRUSTED_ISSUER=true \
-	DIGG_WALLET_ECOSYSTEM_UNTRUSTED_WALLET_ATTESTATION_ISSUER_BASE_URI=https://example.com/untrusted-wallet-attestation-issuer \
-	DIGG_WALLET_ECOSYSTEM_UNTRUSTED_PID_ISSUER_BASE_URI=https://example.com/untrusted-pid-issuer \
-	DIGG_WALLET_ECOSYSTEM_UNTRUSTED_KEYCLOAK_BASE_URI=https://example.com/untrusted-idp \
+	DMY_WALLET_ECOSYSTEM_INCLUDE_TESTS_WITH_UNTRUSTED_ISSUER=true \
+	DMY_WALLET_ECOSYSTEM_UNTRUSTED_WALLET_ATTESTATION_ISSUER_BASE_URI=https://example.com/untrusted-wallet-attestation-issuer \
+	DMY_WALLET_ECOSYSTEM_UNTRUSTED_PID_ISSUER_BASE_URI=https://example.com/untrusted-pid-issuer \
+	DMY_WALLET_ECOSYSTEM_UNTRUSTED_KEYCLOAK_BASE_URI=https://example.com/untrusted-idp \
 	mvn test -Dtest=VerifierBackendTest#rejectsUntrustedPidIssuer
 ```
 
@@ -295,10 +295,10 @@ material separately before generating its service PKI.
 ```shell
 # Run against the separately prepared untrusted environment
 env \
-	DIGG_WALLET_ECOSYSTEM_INCLUDE_TESTS_WITH_UNTRUSTED_ISSUER=true \
-	DIGG_WALLET_ECOSYSTEM_UNTRUSTED_WALLET_ATTESTATION_ISSUER_BASE_URI=https://localhost/wallet-attestation-issuer \
-	DIGG_WALLET_ECOSYSTEM_UNTRUSTED_PID_ISSUER_BASE_URI=https://localhost/pid-issuer \
-	DIGG_WALLET_ECOSYSTEM_UNTRUSTED_KEYCLOAK_BASE_URI=https://localhost/idp \
+	DMY_WALLET_ECOSYSTEM_INCLUDE_TESTS_WITH_UNTRUSTED_ISSUER=true \
+	DMY_WALLET_ECOSYSTEM_UNTRUSTED_WALLET_ATTESTATION_ISSUER_BASE_URI=https://localhost/wallet-attestation-issuer \
+	DMY_WALLET_ECOSYSTEM_UNTRUSTED_PID_ISSUER_BASE_URI=https://localhost/pid-issuer \
+	DMY_WALLET_ECOSYSTEM_UNTRUSTED_KEYCLOAK_BASE_URI=https://localhost/idp \
 	mvn test -Dtest=VerifierBackendTest#rejectsUntrustedPidIssuer
 ```
 

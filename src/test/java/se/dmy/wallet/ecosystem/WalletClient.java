@@ -1,0 +1,15 @@
+// SPDX-FileCopyrightText: 2027 Swedish Digitalisation Authority
+//
+// SPDX-License-Identifier: EUPL-1.2
+
+package se.dmy.wallet.ecosystem;
+
+import com.nimbusds.jose.jwk.ECKey;
+
+public interface WalletClient {
+
+  String createWalletInstanceAttestation(ECKey bindingKey);
+
+  String createKeyAttestation(ECKey bindingKey, String nonce);
+
+}

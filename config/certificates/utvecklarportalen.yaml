@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2026 Digg - Agency for Digital Government
+# SPDX-FileCopyrightText: 2027 Swedish Digitalisation Authority
 #
 # SPDX-License-Identifier: CC0-1.0
 
@@ -6,7 +6,7 @@ schemaVersion: 3
 outputDirectory: ./config
 
 organization:
-  name: DIGG
+  name: Swedish Digitalisation Authority
   country: SE
   identifier: VATSE-12345678
 
@@ -14,10 +14,14 @@ authorities:
   directory: ./config/certificates/utvecklarportalen
   pidIssuer:
     commonName: Issuer CA (Utvecklarportalen)
+  walletAttestationIssuer:
+    commonName: Wallet Provider CA (Utvecklarportalen)
   verifierAccess:
     commonName: Verifier Access CA (Utvecklarportalen)
   verifierRegistration:
     commonName: Verifier Registration CA (Utvecklarportalen)
+  trustSource:
+    commonName: Wallet Trust Source CA (Utvecklarportalen)
 
 caDistribution:
   baseUrl: https://localhost/trust-source/utvecklarportalen

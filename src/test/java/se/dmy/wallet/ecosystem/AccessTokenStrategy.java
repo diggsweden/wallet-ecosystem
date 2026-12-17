@@ -1,0 +1,38 @@
+// SPDX-FileCopyrightText: 2027 Swedish Digitalisation Authority
+//
+// SPDX-License-Identifier: EUPL-1.2
+
+package se.dmy.wallet.ecosystem;
+
+import com.nimbusds.jose.JOSEException;
+import com.nimbusds.jose.jwk.ECKey;
+import java.util.Map;
+
+public enum AccessTokenStrategy {
+  DPOP {
+    @Override
+    public String applyTo(
+        WalletClient wallet, KeycloakClient keycloak,
+        ECKey bindingKey, Map<String, String> parameters) throws JOSEException {
+
+      return keycloak.getDpopAccessToken("pid-issuer-realm", bindingKey, parameters);
+    }
+  },
+  DPOP_WITH_CLIENT_ATTESTATION {
+    @Override
+    public String applyTo(
+        WalletClient wallet, KeycloakClient keycloak,
+        ECKey bindingKey, Map<String, String> parameters) throws JOSEException {
+
+      String wia = wallet.createWalletInstanceAttestation(bindingKey);
+      return keycloak.getDpopAccessTokenWithClientAttestation(
+          "pid-issuer-realm", bindingKey, wia, parameters);
+    }
+  };
+
+  public abstract String applyTo(
+      WalletClient wallet,
+      KeycloakClient keycloak,
+      ECKey bindingKey,
+      Map<String, String> parameters) throws JOSEException;
+}

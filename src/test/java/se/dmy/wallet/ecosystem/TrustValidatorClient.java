@@ -1,0 +1,18 @@
+// SPDX-FileCopyrightText: 2027 Swedish Digitalisation Authority
+//
+// SPDX-License-Identifier: EUPL-1.2
+
+package se.dmy.wallet.ecosystem;
+
+import static se.dmy.wallet.ecosystem.RestAssuredSugar.given;
+
+import io.restassured.response.Response;
+
+public class TrustValidatorClient {
+
+  private final ServiceIdentifier base = ServiceIdentifier.TRUST_VALIDATOR;
+
+  public Response tryGetHealth() {
+    return given().baseUri(base.toString()).when().get("actuator/health/");
+  }
+}

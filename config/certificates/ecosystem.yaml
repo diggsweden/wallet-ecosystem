@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2026 Digg - Agency for Digital Government
+# SPDX-FileCopyrightText: 2027 Swedish Digitalisation Authority
 #
 # SPDX-License-Identifier: CC0-1.0
 
@@ -7,22 +7,22 @@ schemaVersion: 3
 outputDirectory: ./config
 
 organization:
-  name: DIGG
+  name: Swedish Digitalisation Authority (DMY)
   country: SE
   identifier: VATSE-12345678
 
 authorities:
   directory: ./config/certificates
   pidIssuer:
-    commonName: DIGG Wallet PID Issuer CA
+    commonName: DMY Wallet PID Issuer CA
   walletAttestationIssuer:
-    commonName: DIGG Wallet Provider CA
+    commonName: DMY Wallet Provider CA
   verifierAccess:
-    commonName: DIGG Wallet Verifier Access Certificate CA
+    commonName: DMY Wallet Verifier Access Certificate CA
   verifierRegistration:
-    commonName: DIGG Wallet Verifier Registration Certificate CA
+    commonName: DMY Wallet Verifier Registration Certificate CA
   trustSource:
-    commonName: DIGG Wallet Trust Source CA
+    commonName: DMY Wallet Trust Source CA
 
 caDistribution:
   baseUrl: http://trust-source
@@ -51,7 +51,7 @@ walletAttestationIssuer:
 verifier:
   access:
     keystoreFile: certificates/verifier-access-certificate/verifier-access-certificate.p12
-    commonName: DIGG Verifier
+    commonName: DMY Verifier
     subjectAlternativeNames:
       dns: [localhost]
       ip: [10.0.2.2]
@@ -60,7 +60,7 @@ verifier:
       env: VERIFIER_ACCESS_CERTIFICATE_KEYSTORE_PASSWORD
   registrationSigner:
     keystoreFile: certificates/verifier-registration-certificate/verifier-registration-certificate.p12
-    commonName: DIGG Verifier
+    commonName: DMY Verifier
     keystorePassword:
       env: VERIFIER_REGISTRATION_CERTIFICATE_KEYSTORE_PASSWORD
   supervisoryAuthority:
@@ -69,7 +69,7 @@ verifier:
     email: walletecosystem@example.com
   registrations:
     - jwtFile: certificates/verifier-registration-certificate/registration_certificate.jwt
-      name: DIGG Verifier
+      name: DMY Verifier
       serviceIdentifier: wallet-ecosystem
       intendedUseId: "1"
       defaultUri: https://localhost/local-registration-certificate
@@ -96,7 +96,7 @@ verifier:
             - address.locality
             - address.country
     - jwtFile: certificates/verifier-registration-certificate/learning/registration_certificate.jwt
-      name: DIGG Verifier - Learning Credential
+      name: DMY Verifier - Learning Credential
       serviceIdentifier: wallet-ecosystem
       intendedUseId: "2"
       defaultUri: https://localhost/local-registration-certificate/learning
