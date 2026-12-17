@@ -14,10 +14,14 @@ authorities:
   directory: ./config/certificates/utvecklarportalen
   pidIssuer:
     commonName: Issuer CA (Utvecklarportalen)
+  walletAttestationIssuer:
+    commonName: Wallet Provider CA (Utvecklarportalen)
   verifierAccess:
     commonName: Verifier Access CA (Utvecklarportalen)
   verifierRegistration:
     commonName: Verifier Registration CA (Utvecklarportalen)
+  trustSource:
+    commonName: Wallet Trust Source CA (Utvecklarportalen)
 
 caDistribution:
   baseUrl: https://localhost/trust-source/utvecklarportalen
